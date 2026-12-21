@@ -1,9 +1,7 @@
-const CACHE_NAME = 'skfu-schedule-v19';
+const CACHE_NAME = 'skfu-schedule-v20';
 
 const STATIC_ASSETS = [
   './',
-  './index.html',
-  './stats.html',
   './common.css',
   './common.js',
   './manifest.json',
@@ -45,18 +43,40 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = event.request.url;
 
-  // 1. Запросы к API вуза и прокси не кэшируем в SW
+  // 1. Запросы к API вуза и воркеру не кэшируем в SW
   if (
     event.request.method !== 'GET' ||
     url.includes('ecampus') ||
-    url.includes('workers.dev') ||
-    url.includes('cors.lol') ||
-    url.includes('corsfix')
+    url.includes('workers.dev')
   ) {
     return;
   }
 
-  // 2. Мгновенная отдача страниц и статики (Stale-While-Revalidate)
+  const parsedUrl = new URL(url);
+  const isHtmlPage =
+    event.request.mode === 'navigate' ||
+    parsedUrl.pathname.endsWith('/index.html') ||
+    parsedUrl.pathname.endsWith('/stats.html') ||
+    parsedUrl.pathname === '/' ||
+    parsedUrl.pathname.endsWith('/');
+
+  // 2. HTML-страницы: network-first с быстрым фолбэком в кэш
+  if (isHtmlPage) {
+    event.respondWith(
+      fetch(event.request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const clone = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return networkResponse;
+        })
+        .catch(() => caches.match(event.request, { ignoreSearch: true }))
+    );
+    return;
+  }
+
+  // 3. Статика: cache-first / stale-while-revalidate
   event.respondWith(
     caches.match(event.request, { ignoreSearch: true }).then((cachedResponse) => {
       const fetchPromise = fetch(event.request)
