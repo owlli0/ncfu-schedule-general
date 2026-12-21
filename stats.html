@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
-  <!-- v.2 дизайн   -->
+  <!-- v.3 скелетоны и TTL-кэш семестров -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -21,9 +21,6 @@
   <script src="common.js"></script>
 
   <style>
-    /* ========================================================
-       ЭКРАН АВТОРИЗАЦИИ
-       ======================================================== */
     .login-wrapper {
       display: flex;
       justify-content: center;
@@ -40,31 +37,11 @@
       flex-direction: column;
       gap: 14px;
     }
-    .login-card-title {
-      font-size: 1.2rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .login-card-sub {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      line-height: 1.4;
-    }
-    .auth-form {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .form-field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .form-field label {
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
+    .login-card-title { font-size: 1.2rem; font-weight: 700; color: var(--text); }
+    .login-card-sub { font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; }
+    .auth-form { display: flex; flex-direction: column; gap: 12px; }
+    .form-field { display: flex; flex-direction: column; gap: 6px; }
+    .form-field label { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); }
     .form-input {
       background: rgba(0, 0, 0, 0.3);
       border: 1px solid var(--border);
@@ -76,11 +53,7 @@
       width: 100%;
     }
     .form-input:focus { border-color: var(--accent); }
-    .captcha-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .captcha-row { display: flex; align-items: center; gap: 10px; }
     .captcha-img-wrap {
       background: #ffffff;
       border-radius: 8px;
@@ -116,14 +89,7 @@
       display: none;
     }
 
-    /* ========================================================
-       ДАШБОРД УСПЕВАЕМОСТИ И ПОСЕЩАЕМОСТИ
-       ======================================================== */
-    #dashboardSection {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
+    #dashboardSection { display: flex; flex-direction: column; gap: 14px; }
 
     .student-banner {
       background: var(--card-bg);
@@ -136,11 +102,7 @@
       flex-wrap: wrap;
       gap: 10px;
     }
-    .student-info-main {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
+    .student-info-main { display: flex; flex-direction: column; gap: 3px; }
     .student-fio { font-size: 1.05rem; font-weight: 700; color: var(--text); }
     .student-spec { font-size: 0.82rem; color: var(--text-muted); }
     .student-banner-actions { display: flex; gap: 8px; }
@@ -156,7 +118,6 @@
     }
     .btn-danger-outline:hover { background: rgba(239, 68, 68, 0.22); }
 
-    /* Стильная полоса прокрутки семестров под цвет интерфейса */
     .terms-scroller {
       display: flex;
       gap: 8px;
@@ -165,20 +126,10 @@
       scrollbar-width: thin;
       scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
     }
-    .terms-scroller::-webkit-scrollbar {
-      height: 5px;
-    }
-    .terms-scroller::-webkit-scrollbar-track {
-      background: rgba(255, 255, 255, 0.03);
-      border-radius: 99px;
-    }
-    .terms-scroller::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.25);
-      border-radius: 99px;
-    }
-    .terms-scroller::-webkit-scrollbar-thumb:hover {
-      background: var(--accent);
-    }
+    .terms-scroller::-webkit-scrollbar { height: 5px; }
+    .terms-scroller::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.03); border-radius: 99px; }
+    .terms-scroller::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 99px; }
+    .terms-scroller::-webkit-scrollbar-thumb:hover { background: var(--accent); }
 
     .term-pill {
       background: var(--card-bg);
@@ -245,6 +196,31 @@
       color: var(--accent);
     }
 
+    /* Скелетоны карточек дисциплин */
+    .skeleton-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .skel-line {
+      height: 14px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.14) 50%, rgba(255,255,255,0.05) 75%);
+      background-size: 200% 100%;
+      animation: skelPulse 1.25s infinite ease-in-out;
+    }
+    .skel-line.title { width: 62%; height: 18px; }
+    .skel-line.pills { width: 42%; height: 22px; }
+    .skel-line.bar { width: 100%; height: 6px; }
+    @keyframes skelPulse {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
     .subject-card {
       background: var(--card-bg);
       border: 1px solid var(--border);
@@ -274,48 +250,15 @@
       align-items: center;
       gap: 5px;
     }
-    .stat-pill-lec {
-      background: var(--lecture-bg);
-      border: 1px solid var(--lecture-border);
-      color: var(--lecture-badge);
-    }
-    .stat-pill-prac {
-      background: var(--practice-bg);
-      border: 1px solid var(--practice-border);
-      color: var(--practice-badge);
-    }
-    .stat-pill-miss {
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      color: #f87171;
-    }
+    .stat-pill-lec { background: var(--lecture-bg); border: 1px solid var(--lecture-border); color: var(--lecture-badge); }
+    .stat-pill-prac { background: var(--practice-bg); border: 1px solid var(--practice-border); color: var(--practice-badge); }
+    .stat-pill-miss { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: #f87171; }
 
-    /* Рамки сгруппированных оценок */
-    .grade-pill-5 {
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid #10b981;
-      color: #34d399;
-    }
-    .grade-pill-4 {
-      background: rgba(249, 115, 22, 0.16);
-      border: 1px solid #f97316;
-      color: #fb923c;
-    }
-    .grade-pill-3 {
-      background: rgba(234, 179, 8, 0.16);
-      border: 1px solid #eab308;
-      color: #facc15;
-    }
-    .grade-pill-2 {
-      background: rgba(239, 68, 68, 0.18);
-      border: 1px solid #ef4444;
-      color: #f87171;
-    }
-    .grade-pill-other {
-      background: rgba(56, 189, 248, 0.15);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: var(--accent);
-    }
+    .grade-pill-5 { background: rgba(16, 185, 129, 0.16); border: 1px solid #10b981; color: #34d399; }
+    .grade-pill-4 { background: rgba(249, 115, 22, 0.16); border: 1px solid #f97316; color: #fb923c; }
+    .grade-pill-3 { background: rgba(234, 179, 8, 0.16); border: 1px solid #eab308; color: #facc15; }
+    .grade-pill-2 { background: rgba(239, 68, 68, 0.18); border: 1px solid #ef4444; color: #f87171; }
+    .grade-pill-other { background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.45); color: var(--accent); }
 
     .att-progress-track {
       width: 100%;
@@ -345,18 +288,9 @@
       font-size: 0.84rem;
       border-left: 3px solid transparent;
     }
-    .journal-row.j-lec {
-      background: var(--lecture-bg);
-      border-left-color: var(--lecture-badge);
-    }
-    .journal-row.j-prac {
-      background: var(--practice-bg);
-      border-left-color: var(--practice-badge);
-    }
-    .journal-row.j-other {
-      background: rgba(255, 255, 255, 0.04);
-      border-left-color: var(--accent);
-    }
+    .journal-row.j-lec { background: var(--lecture-bg); border-left-color: var(--lecture-badge); }
+    .journal-row.j-prac { background: var(--practice-bg); border-left-color: var(--practice-badge); }
+    .journal-row.j-other { background: rgba(255, 255, 255, 0.04); border-left-color: var(--accent); }
     .j-date { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--text); font-size: 0.8rem; }
     .j-type { font-size: 0.7rem; font-weight: 700; padding: 3px 7px; border-radius: 5px; text-transform: uppercase; white-space: nowrap; }
     .j-type-lec { background: var(--lecture-badge); color: #000; }
@@ -393,7 +327,6 @@
       </div>
     </header>
 
-    <!-- ЭКРАН ВХОДА -->
     <div id="loginSection" class="login-wrapper" style="display: none;">
       <div class="login-card">
         <div>
@@ -408,28 +341,12 @@
 
           <div class="form-field">
             <label for="username">Имя пользователя</label>
-            <input 
-              type="text" 
-              id="username" 
-              name="username" 
-              class="form-input" 
-              placeholder="Например: iivanov" 
-              required 
-              autocomplete="username"
-            >
+            <input type="text" id="username" name="username" class="form-input" placeholder="Например: iivanov" required autocomplete="username">
           </div>
 
           <div class="form-field">
             <label for="password">Пароль</label>
-            <input 
-              type="password" 
-              id="password" 
-              name="password" 
-              class="form-input" 
-              placeholder="••••••••" 
-              required 
-              autocomplete="current-password"
-            >
+            <input type="password" id="password" name="password" class="form-input" placeholder="••••••••" required autocomplete="current-password">
           </div>
 
           <div class="form-field">
@@ -438,17 +355,7 @@
               <div class="captcha-img-wrap" onclick="initAuthSession()" title="Нажмите, чтобы обновить картинку">
                 <img id="captchaImg" src="" alt="Загрузка...">
               </div>
-              <input 
-                type="text" 
-                id="captchaCode" 
-                name="captcha" 
-                class="form-input" 
-                style="flex:1;" 
-                placeholder="Ответ" 
-                required 
-                autocomplete="off"
-                inputmode="numeric"
-              >
+              <input type="text" id="captchaCode" name="captcha" class="form-input" style="flex:1;" placeholder="Ответ" required autocomplete="off" inputmode="numeric">
             </div>
           </div>
 
@@ -457,7 +364,6 @@
       </div>
     </div>
 
-    <!-- ЭКРАН СТАТИСТИКИ -->
     <div id="dashboardSection" style="display: none;">
       <div class="student-banner">
         <div class="student-info-main">
@@ -509,7 +415,6 @@
     </div>
   </div>
 
-  <!-- Модальное окно темы -->
   <div id="themeModal" class="modal-overlay">
     <div class="modal-content">
       <div class="modal-header">
@@ -568,6 +473,8 @@
   <div id="toastNotice" class="toast-notice"></div>
 
   <script>
+    const TERM_CACHE_TTL_MS = 20 * 60 * 1000;
+
     let pendingAuthSession = { cookie: '', token: '' };
     let studiesData = {
       studentName: '',
@@ -580,6 +487,21 @@
       filter: 'all',
       allExpanded: false
     };
+
+    function renderSubjectSkeletons(count = 4) {
+      const container = document.getElementById('subjectsContainer');
+      container.innerHTML = Array.from({ length: count }, () => `
+        <div class="skeleton-card">
+          <div class="skel-line title"></div>
+          <div class="skel-line pills"></div>
+          <div class="skel-line bar"></div>
+        </div>
+      `).join('');
+    }
+
+    function getTermCacheKey(studentId, termId) {
+      return `stats_term_${studentId || 'anon'}_${termId}`;
+    }
 
     function showLoginScreen() {
       document.getElementById('loginSection').style.display = 'flex';
@@ -685,7 +607,7 @@
       const statusEl = document.getElementById('statusText');
       const container = document.getElementById('subjectsContainer');
 
-      const cachedSnapshot = getCache('studies_snapshot', true);
+      const cachedSnapshot = getCache('studies_snapshot', true, TERM_CACHE_TTL_MS);
       if (cachedSnapshot) {
         studiesData = { ...studiesData, ...cachedSnapshot };
         if (!studiesData.termsCache) studiesData.termsCache = {};
@@ -695,7 +617,7 @@
           return;
         }
       } else {
-        container.innerHTML = '<div class="empty-day" style="text-align:center; padding: 30px;">Загрузка списка дисциплин...</div>';
+        renderSubjectSkeletons(4);
       }
 
       if (!navigator.onLine) {
@@ -773,17 +695,21 @@
 
       const statusEl = document.getElementById('statusText');
       const container = document.getElementById('subjectsContainer');
+      const termCacheKey = getTermCacheKey(studiesData.studentId, termId);
 
-      // Если этот семестр уже загружен в рамках сессии — открываем мгновенно
-      if (!forceNetwork && studiesData.termsCache && studiesData.termsCache[termId]) {
-        studiesData.coursesWithLessons = studiesData.termsCache[termId];
-        statusEl.innerText = 'Актуально';
-        renderStudiesUI();
-        return;
+      if (!forceNetwork) {
+        const memCourses = studiesData.termsCache && studiesData.termsCache[termId];
+        const cachedTermCourses = getCache(termCacheKey, false, TERM_CACHE_TTL_MS) || memCourses;
+        if (Array.isArray(cachedTermCourses) && cachedTermCourses.length > 0) {
+          studiesData.coursesWithLessons = cachedTermCourses;
+          statusEl.innerText = 'Актуально (кэш)';
+          renderStudiesUI();
+          return;
+        }
       }
 
       statusEl.innerText = 'Загрузка семестра...';
-      container.innerHTML = '<div class="empty-day" style="text-align:center; padding: 30px;">Загрузка дисциплин семестра...</div>';
+      renderSubjectSkeletons(4);
 
       try {
         const res = await fetch(`${WORKER_BASE}/api/courses`, {
@@ -826,7 +752,7 @@
       const container = document.getElementById('subjectsContainer');
 
       statusEl.innerText = 'Сбор оценок...';
-      container.innerHTML = `<div class="empty-day" style="text-align:center; padding: 30px;">Загрузка журнала по ${courses.length} предметам...</div>`;
+      renderSubjectSkeletons(Math.min(Math.max(courses.length, 2), 6));
 
       const enrichedCourses = await Promise.all(courses.map(async (course) => {
         const types = (course.LessonTypes || []).filter(lt => lt.LessonType !== 23);
@@ -872,7 +798,10 @@
 
       studiesData.coursesWithLessons = enrichedCourses;
       if (!studiesData.termsCache) studiesData.termsCache = {};
-      if (termId) studiesData.termsCache[termId] = enrichedCourses;
+      if (termId) {
+        studiesData.termsCache[termId] = enrichedCourses;
+        setCache(getTermCacheKey(studiesData.studentId, termId), enrichedCourses);
+      }
 
       setCache('studies_snapshot', {
         studentName: studiesData.studentName,
@@ -971,7 +900,6 @@
       document.getElementById('kpiScoreSub').innerText = totalGainedScore > 0 ? 'Сумма набранных баллов' : 'Баллы не выставлялись';
     }
 
-    // Группировка оценок по номиналу для шапки дисциплины
     function buildGroupedGradesHtml(lessons) {
       let count5 = 0, count4 = 0, count3 = 0, count2 = 0;
       const otherGrades = [];
@@ -990,21 +918,11 @@
       });
 
       const badges = [];
-      if (count5 > 0) {
-        badges.push(`<span class="stat-pill grade-pill-5" title="Пятёрок: ${count5}">★ ${count5}</span>`);
-      }
-      if (count4 > 0) {
-        badges.push(`<span class="stat-pill grade-pill-4" title="Четвёрок: ${count4}">■ ${count4}</span>`);
-      }
-      if (count3 > 0) {
-        badges.push(`<span class="stat-pill grade-pill-3" title="Троек: ${count3}">▲ ${count3}</span>`);
-      }
-      if (count2 > 0) {
-        badges.push(`<span class="stat-pill grade-pill-2" title="Двоек: ${count2}">неуд. ${count2}</span>`);
-      }
-      otherGrades.forEach(g => {
-        badges.push(`<span class="stat-pill grade-pill-other">${g}</span>`);
-      });
+      if (count5 > 0) badges.push(`<span class="stat-pill grade-pill-5" title="Пятёрок: ${count5}">★ ${count5}</span>`);
+      if (count4 > 0) badges.push(`<span class="stat-pill grade-pill-4" title="Четвёрок: ${count4}">■ ${count4}</span>`);
+      if (count3 > 0) badges.push(`<span class="stat-pill grade-pill-3" title="Троек: ${count3}">▲ ${count3}</span>`);
+      if (count2 > 0) badges.push(`<span class="stat-pill grade-pill-2" title="Двоек: ${count2}">неуд. ${count2}</span>`);
+      otherGrades.forEach(g => badges.push(`<span class="stat-pill grade-pill-other">${g}</span>`));
 
       return badges.join('');
     }
@@ -1085,7 +1003,6 @@
               const gradeHtml = gradeStr ? `<span class="grade-chip">${gradeStr}</span>` : '';
               const scoreHtml = l.GainedScore > 0 ? `<span class="score-chip">+${l.GainedScore}</span>` : '';
 
-              // Показываем тему только если преподаватель её реально указал (без повторения "Лекция" / "Практическое занятие")
               const cleanTheme = (l.Theme && l.Theme.trim() && l.Theme.trim().toLowerCase() !== l._typeName.toLowerCase())
                 ? l.Theme.trim()
                 : '';
@@ -1131,7 +1048,6 @@
       });
     }
 
-    // Старт страницы
     if (localStorage.getItem('ecampusCookie')) {
       loadStudiesPortal(false);
     } else {
