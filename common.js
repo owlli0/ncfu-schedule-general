@@ -4,43 +4,59 @@ const WORKER_PROXY_URL = `${WORKER_BASE}/?url=`;
 const MEMORY_CACHE = {};
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 
-function getCache(key, ignoreExpiry = false) {
+function isValidCachePayload(data) {
+  if (data === null || data === undefined) return false;
+  if (Array.isArray(data)) return data.length > 0;
+  if (typeof data !== 'object') return false;
+  if (data.ok === false || data.error || data.errors || data.Message) return false;
+  return true;
+}
+
+function getCache(key, ignoreExpiry = false, customTtlMs = CACHE_TTL_MS) {
+  const ttl = Number.isFinite(customTtlMs) && customTtlMs > 0 ? customTtlMs : CACHE_TTL_MS;
+
   if (MEMORY_CACHE[key]) {
-    if (!MEMORY_CACHE[key].isExpired || ignoreExpiry) {
-      return MEMORY_CACHE[key].data;
+    const entry = MEMORY_CACHE[key];
+    const isExpired = (Date.now() - (entry.ts || 0)) >= ttl;
+    if (!isExpired || ignoreExpiry) {
+      return entry.data;
     }
   }
   try {
     const stored = localStorage.getItem('cache_' + key);
     if (stored) {
       const parsed = JSON.parse(stored);
-      const age = Date.now() - (parsed.ts || 0);
-      const isExpired = age >= CACHE_TTL_MS;
-      MEMORY_CACHE[key] = { data: parsed.data, isExpired, ts: parsed.ts };
+      const ts = parsed.ts || 0;
+      const isExpired = (Date.now() - ts) >= ttl;
+      if (!isValidCachePayload(parsed.data)) return null;
+      MEMORY_CACHE[key] = { data: parsed.data, isExpired, ts };
       if (!isExpired || ignoreExpiry) return parsed.data;
     }
   } catch (e) {}
   return null;
 }
 
-function getCacheInfo(key) {
+function getCacheInfo(key, customTtlMs = CACHE_TTL_MS) {
+  const ttl = Number.isFinite(customTtlMs) && customTtlMs > 0 ? customTtlMs : CACHE_TTL_MS;
   try {
     const stored = localStorage.getItem('cache_' + key);
     if (stored) {
       const parsed = JSON.parse(stored);
       const age = Date.now() - (parsed.ts || 0);
-      return { exists: true, isExpired: age >= CACHE_TTL_MS, date: new Date(parsed.ts) };
+      return { exists: true, isExpired: age >= ttl, date: new Date(parsed.ts || 0) };
     }
   } catch (e) {}
   return { exists: false, isExpired: true, date: null };
 }
 
 function setCache(key, data) {
-  if (!data || (Array.isArray(data) && data.length === 0)) return;
-  MEMORY_CACHE[key] = { data: data, isExpired: false, ts: Date.now() };
+  if (!isValidCachePayload(data)) return false;
+  const ts = Date.now();
+  MEMORY_CACHE[key] = { data, isExpired: false, ts };
   try {
-    localStorage.setItem('cache_' + key, JSON.stringify({ ts: Date.now(), data }));
+    localStorage.setItem('cache_' + key, JSON.stringify({ ts, data }));
   } catch (e) {}
+  return true;
 }
 
 let toastTimer = null;
@@ -167,7 +183,6 @@ function closeThemeModal() {
   if (m) m.style.display = 'none';
 }
 
-// Сразу применяем тему до отрисовки элементов (чтобы не мигал экран)
 applyCurrentTheme();
 
 window.addEventListener('online', () => {
