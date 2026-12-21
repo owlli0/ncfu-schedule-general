@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ru">
-  <!-- v.18 статистика  -->
+  <!-- v.20 скорость и кэш -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -130,7 +130,6 @@
     .autocomplete-item:hover { background: rgba(255,255,255,0.06); color: var(--accent); }
     .autocomplete-type { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; }
 
-    /* ГЛАВНЫЙ ЭКРАН */
     #homeDashboard {
       display: flex;
       flex-direction: column;
@@ -333,7 +332,6 @@
     .bell-break { text-align: center; font-size: 0.76rem; color: var(--text-muted); padding: 4px 0; font-weight: 500; }
     .bell-break.active-break { color: var(--practice-badge); font-weight: 700; }
 
-    /* ЭКРАН РАСПИСАНИЯ */
     .week-nav-bar {
       display: flex;
       align-items: center;
@@ -583,7 +581,6 @@
       border-color: var(--accent);
     }
 
-    /* Меню выбора карт */
     .map-sheet-overlay {
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
@@ -762,7 +759,6 @@
       </div>
     </header>
 
-    <!-- ГЛАВНЫЙ ЭКРАН (ДАШБОРД) -->
     <div id="homeDashboard">
       <div class="live-status-card">
         <div class="live-header">
@@ -799,7 +795,6 @@
       </div>
     </div>
 
-    <!-- ЭКРАН РАСПИСАНИЯ -->
     <div id="scheduleSection" style="display: none;">
       <div class="week-nav-bar">
         <button class="nav-btn" onclick="changeWeek(-1)">← Назад</button>
@@ -825,7 +820,6 @@
     </div>
   </div>
 
-  <!-- ДИАЛОГ ВЫБОРА КАРТ ДЛЯ КОРПУСА -->
   <div id="mapSheetModal" class="map-sheet-overlay" onclick="closeMapSheet()">
     <div class="map-sheet-card" onclick="event.stopPropagation()">
       <div class="map-sheet-title" id="mapSheetTitle">Показать на карте</div>
@@ -842,7 +836,6 @@
     </div>
   </div>
 
-  <!-- Модальное окно каталога -->
   <div id="catalogModal" class="modal-overlay">
     <div class="modal-content">
       <div class="modal-header">
@@ -856,7 +849,6 @@
     </div>
   </div>
 
-  <!-- Модальное окно темы -->
   <div id="themeModal" class="modal-overlay">
     <div class="modal-content">
       <div class="modal-header">
@@ -916,36 +908,27 @@
 
   <script>
     const API_BASE = 'https://ecampus.ncfu.ru/schedule';
-
-    const PROXY_PROVIDERS = [
-      (url) => `${WORKER_PROXY_URL}${encodeURIComponent(url)}`,
-      (url) => `https://api.cors.lol/?url=${encodeURIComponent(url)}`,
-      (url) => `https://proxy.corsfix.com/?${url}`
-    ];
-
-    let currentProxyIndex = 0;
+    const WORKER_TIMEOUT_MS = 3800;
 
     async function fetchWithProxy(targetUrl, options = {}) {
-      let lastError = null;
-      for (let i = 0; i < PROXY_PROVIDERS.length; i++) {
-        const pIdx = (currentProxyIndex + i) % PROXY_PROVIDERS.length;
-        const proxyUrl = PROXY_PROVIDERS[pIdx](targetUrl);
+      const proxyUrl = `${WORKER_PROXY_URL}${encodeURIComponent(targetUrl)}`;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), WORKER_TIMEOUT_MS);
 
-        try {
-          const res = await fetch(proxyUrl, options);
-          if (res.ok || res.status === 302) {
-            currentProxyIndex = pIdx;
-            return res;
-          } else if (res.status === 401 || res.status === 403 || res.status === 429 || res.status >= 500) {
-            throw new Error(`HTTP ${res.status}`);
-          }
-          return res;
-        } catch (err) {
-          if (err.name === 'AbortError') throw err;
-          lastError = err;
+      const signal = options.signal
+        ? AbortSignal.any ? AbortSignal.any([options.signal, controller.signal]) : controller.signal
+        : controller.signal;
+
+      try {
+        const res = await fetch(proxyUrl, { ...options, signal });
+        if (res.ok || res.status === 302) return res;
+        if (res.status === 401 || res.status === 403 || res.status === 429 || res.status >= 500) {
+          throw new Error(`HTTP ${res.status}`);
         }
+        return res;
+      } finally {
+        clearTimeout(timeoutId);
       }
-      throw lastError || new Error('Все прокси-серверы недоступны');
     }
 
     const CALL_TIMES = {
@@ -1029,6 +1012,9 @@
     let selectedSubgroup = localStorage.getItem('savedSubgroup') || 'all';
     let lastLoadedDays = null;
     let showPastDaysForCurrentWeek = false;
+
+    let lastBellStateKey = '';
+    let lastBellMinuteKey = '';
 
     function getMonday(d) {
       d = new Date(d);
@@ -1209,7 +1195,7 @@
       });
     }
 
-    function updateLiveStatus() {
+    function updateLiveStatus(forceBellsRender = false) {
       const now = new Date();
       const h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
       const timeStr = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
@@ -1220,13 +1206,15 @@
       const statusTextEl = document.getElementById('liveStatusText');
       const progressBarEl = document.getElementById('liveProgressBar');
 
-      let currentPairNum = null, currentBreakNextPair = null, progressPercent = 0;
+      let currentPairNum = null, currentBreakNextPair = null, progressPercent = 0, phase = 'idle';
 
       if (nowMin < 480) {
+        phase = 'before';
         const diff = 480 - nowMin;
         const diffH = Math.floor(diff / 60), diffM = diff % 60;
         statusTextEl.innerText = `Занятия ещё не начались. 1 пара в 08:00 (через ${diffH > 0 ? diffH + ' ч ' : ''}${diffM} мин)`;
       } else if (nowMin >= 1300) {
+        phase = 'after';
         statusTextEl.innerText = 'Учебный день завершён 🌙';
         progressPercent = 100;
       } else {
@@ -1234,6 +1222,7 @@
           const pStart = timeToMinutes(CALL_TIMES[p].start);
           const pEnd = timeToMinutes(CALL_TIMES[p].end);
           if (nowMin >= pStart && nowMin < pEnd) {
+            phase = 'pair';
             currentPairNum = p;
             const left = pEnd - nowMin, total = pEnd - pStart;
             progressPercent = Math.min(100, Math.max(0, ((nowMin - pStart) / total) * 100));
@@ -1243,6 +1232,7 @@
           if (p < 8) {
             const nextStart = timeToMinutes(CALL_TIMES[p + 1].start);
             if (nowMin >= pEnd && nowMin < nextStart) {
+              phase = 'break';
               currentBreakNextPair = p + 1;
               const left = nextStart - nowMin, total = nextStart - pEnd;
               progressPercent = Math.min(100, Math.max(0, ((nowMin - pEnd) / total) * 100));
@@ -1253,7 +1243,14 @@
         }
       }
       if (progressBarEl) progressBarEl.style.width = `${progressPercent}%`;
-      renderBellsTable(currentPairNum, currentBreakNextPair);
+
+      const stateKey = `${phase}:${currentPairNum || 0}:${currentBreakNextPair || 0}`;
+      const minuteKey = `${h}:${m}`;
+      if (forceBellsRender || stateKey !== lastBellStateKey || minuteKey !== lastBellMinuteKey) {
+        lastBellStateKey = stateKey;
+        lastBellMinuteKey = minuteKey;
+        renderBellsTable(currentPairNum, currentBreakNextPair);
+      }
     }
 
     function renderBellsTable(activePairNum, activeBreakNextPair) {
@@ -1313,7 +1310,7 @@
       updateFavBtnUI();
       renderDashboardChips();
       renderCampusList();
-      updateLiveStatus();
+      updateLiveStatus(true);
     }
 
     function showScheduleView(pushHistory = true) {
@@ -1436,7 +1433,7 @@
         if (cachedData) {
           statusEl.innerText = 'Офлайн (сохранено)';
         } else {
-          statusEl.innerText = 'Ошибка сети';
+          statusEl.innerText = err.name === 'AbortError' ? 'Таймаут сети' : 'Ошибка сети';
           container.innerHTML = '<div class="empty-day" style="color:#ef4444; text-align:center;">Не удалось загрузить данные из сети.</div>';
         }
       }
@@ -1962,7 +1959,6 @@
       if (!calendarPopup.contains(e.target) && !document.getElementById('calendarToggleBtn').contains(e.target)) calendarPopup.style.display = 'none';
     });
 
-    // Инициализация
     updateCabinetButton();
     if (window.location.hash === '#schedule' && currentTarget) {
       showScheduleView(false);
@@ -1970,7 +1966,7 @@
       showHomeView(false);
       history.replaceState({ view: 'home' }, '', window.location.pathname);
     }
-    setInterval(updateLiveStatus, 1000);
+    setInterval(() => updateLiveStatus(false), 1000);
   </script>
 </body>
 </html>
