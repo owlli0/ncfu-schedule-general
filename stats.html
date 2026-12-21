@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="ru">
-  <!-- v.3 скелетоны и TTL-кэш семестров -->
+  <!-- v.8 зачётная книжка по курсам + рабочий журнал + компактный список дисциплин для пустых семестров -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Успеваемость и посещаемость — СКФУ</title>
+  <title>Успеваемость и зачётная книжка — СКФУ</title>
 
   <link rel="manifest" href="manifest.json">
   <link rel="prefetch" href="index.html">
@@ -21,11 +21,7 @@
   <script src="common.js"></script>
 
   <style>
-    .login-wrapper {
-      display: flex;
-      justify-content: center;
-      padding: 20px 0;
-    }
+    .login-wrapper { display: flex; justify-content: center; padding: 20px 0; }
     .login-card {
       background: var(--card-bg);
       border: 1px solid var(--border);
@@ -105,7 +101,7 @@
     .student-info-main { display: flex; flex-direction: column; gap: 3px; }
     .student-fio { font-size: 1.05rem; font-weight: 700; color: var(--text); }
     .student-spec { font-size: 0.82rem; color: var(--text-muted); }
-    .student-banner-actions { display: flex; gap: 8px; }
+    .student-banner-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn-danger-outline {
       background: rgba(239, 68, 68, 0.12);
       border: 1px solid rgba(239, 68, 68, 0.35);
@@ -117,6 +113,32 @@
       cursor: pointer;
     }
     .btn-danger-outline:hover { background: rgba(239, 68, 68, 0.22); }
+
+    .cabinet-tabs {
+      display: inline-flex;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+      align-self: flex-start;
+    }
+    .cabinet-tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .cabinet-tab-btn.active {
+      background: var(--accent);
+      color: #000;
+      font-weight: 700;
+    }
 
     .terms-scroller {
       display: flex;
@@ -151,14 +173,8 @@
       font-weight: 700;
     }
 
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-    }
-    @media (max-width: 650px) {
-      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 650px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
     .kpi-card {
       background: var(--card-bg);
       border: 1px solid var(--border);
@@ -172,31 +188,22 @@
     .kpi-value { font-size: 1.35rem; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
     .kpi-sub { font-size: 0.75rem; color: var(--text-muted); }
 
-    .grades-filter-bar {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-    }
+    .grades-filter-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
     .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
     .f-pill {
       background: var(--card-bg);
       border: 1px solid var(--border);
       color: var(--text-muted);
-      padding: 6px 11px;
-      border-radius: 8px;
-      font-size: 0.8rem;
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.15s;
     }
-    .f-pill.active {
-      background: rgba(56, 189, 248, 0.18);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
+    .f-pill:hover { border-color: var(--accent); color: var(--text); }
+    .f-pill.active { background: rgba(56, 189, 248, 0.18); border-color: var(--accent); color: var(--accent); }
 
-    /* Скелетоны карточек дисциплин */
     .skeleton-card {
       background: var(--card-bg);
       border: 1px solid var(--border);
@@ -230,29 +237,17 @@
       flex-direction: column;
       gap: 10px;
     }
-    .subject-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      cursor: pointer;
-      user-select: none;
-    }
+    .subject-card.static-card { gap: 4px; }
+    .subject-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; cursor: pointer; user-select: none; }
+    .subject-header.static-header { cursor: default; }
     .subject-title { font-size: 1.02rem; font-weight: 700; color: var(--text); line-height: 1.3; }
     .subject-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; }
 
-    .stat-pill {
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 7px;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
+    .stat-pill { font-size: 0.76rem; font-weight: 700; padding: 3px 9px; border-radius: 7px; display: inline-flex; align-items: center; gap: 5px; }
     .stat-pill-lec { background: var(--lecture-bg); border: 1px solid var(--lecture-border); color: var(--lecture-badge); }
     .stat-pill-prac { background: var(--practice-bg); border: 1px solid var(--practice-border); color: var(--practice-badge); }
     .stat-pill-miss { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.35); color: #f87171; }
+    .stat-pill-hint { background: rgba(148, 163, 184, 0.14); border: 1px solid var(--border); color: var(--text-muted); }
 
     .grade-pill-5 { background: rgba(16, 185, 129, 0.16); border: 1px solid #10b981; color: #34d399; }
     .grade-pill-4 { background: rgba(249, 115, 22, 0.16); border: 1px solid #f97316; color: #fb923c; }
@@ -260,34 +255,12 @@
     .grade-pill-2 { background: rgba(239, 68, 68, 0.18); border: 1px solid #ef4444; color: #f87171; }
     .grade-pill-other { background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.45); color: var(--accent); }
 
-    .att-progress-track {
-      width: 100%;
-      height: 6px;
-      background: rgba(255, 255, 255, 0.06);
-      border-radius: 4px;
-      overflow: hidden;
-      display: flex;
-    }
+    .att-progress-track { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.06); border-radius: 4px; overflow: hidden; display: flex; }
     .att-bar-lec { background: var(--lecture-badge); height: 100%; }
     .att-bar-prac { background: var(--practice-badge); height: 100%; }
 
-    .subject-timeline {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-    }
-    .journal-row {
-      display: grid;
-      grid-template-columns: 76px auto 1fr auto;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 0.84rem;
-      border-left: 3px solid transparent;
-    }
+    .subject-timeline { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px solid var(--border); }
+    .journal-row { display: grid; grid-template-columns: 76px auto 1fr auto; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; font-size: 0.84rem; border-left: 3px solid transparent; }
     .journal-row.j-lec { background: var(--lecture-bg); border-left-color: var(--lecture-badge); }
     .journal-row.j-prac { background: var(--practice-bg); border-left-color: var(--practice-badge); }
     .journal-row.j-other { background: rgba(255, 255, 255, 0.04); border-left-color: var(--accent); }
@@ -305,7 +278,36 @@
     .grade-chip { background: var(--accent); color: #000; padding: 2px 7px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; }
     .score-chip { color: #34d399; font-size: 0.76rem; font-weight: 700; }
 
-    @media (max-width: 650px) {
+    .zachetka-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .zachetka-meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .zachetka-meta-item { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+    .zachetka-meta-label { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
+    .zachetka-meta-val { font-size: 0.92rem; color: var(--text); font-weight: 700; margin-top: 3px; }
+    .zachetka-course-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .zachetka-course-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .zachetka-course-title { font-size: 1.08rem; font-weight: 700; color: var(--text); }
+    .zachetka-term-box { background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .zachetka-term-title { font-size: 0.95rem; font-weight: 700; color: var(--text); }
+    .zachetka-block-title { font-size: 0.78rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px; }
+    .zachetka-row { display: grid; grid-template-columns: minmax(180px, 2fr) 82px 118px 132px minmax(120px, 1.2fr); gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); font-size: 0.85rem; }
+    .zachetka-hours { color: var(--text-muted); font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+    .zachetka-date { color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 0.82rem; }
+    .zachetka-mark { font-weight: 700; padding: 3px 9px; border-radius: 7px; text-align: center; font-size: 0.78rem; background: rgba(56, 189, 248, 0.16); color: var(--accent); white-space: nowrap; }
+    .zachetka-mark.good { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .zachetka-mark.bad { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+
+    .fallback-notice {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: var(--text-muted);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 780px) {
+      .zachetka-row { grid-template-columns: 1fr; gap: 5px; }
       .journal-row { grid-template-columns: 68px auto 1fr auto; gap: 6px; padding: 7px 9px; }
     }
   </style>
@@ -371,47 +373,62 @@
           <div class="student-spec" id="studentSpecText">eCampus СКФУ</div>
         </div>
         <div class="student-banner-actions">
-          <button class="nav-btn" onclick="loadStudiesPortal(true)">🔄 Обновить</button>
+          <button class="nav-btn" onclick="refreshActiveCabinetTab()">🔄 Обновить</button>
           <button class="btn-danger-outline" onclick="logoutEcampus()">Выйти</button>
         </div>
       </div>
 
-      <div class="terms-scroller" id="termsScroller"></div>
-
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <span class="kpi-label">Посещаемость</span>
-          <span class="kpi-value" id="kpiAttendance">—</span>
-          <span class="kpi-sub" id="kpiAttendanceSub">Лекции и практики</span>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">Пропуски</span>
-          <span class="kpi-value" id="kpiMisses">—</span>
-          <span class="kpi-sub" id="kpiMissesSub">Неуваж. / Уваж.</span>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">Оценки</span>
-          <span class="kpi-value" id="kpiGradesCount">—</span>
-          <span class="kpi-sub" id="kpiGradesSub">Выставлено за семестр</span>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">Баллы / Рейтинг</span>
-          <span class="kpi-value" id="kpiTotalScore">—</span>
-          <span class="kpi-sub" id="kpiScoreSub">Набрано баллов</span>
-        </div>
+      <div class="cabinet-tabs">
+        <button id="tabJournalBtn" class="cabinet-tab-btn active" onclick="switchCabinetTab('journal')">📊 Журнал и оценки</button>
+        <button id="tabZachetkaBtn" class="cabinet-tab-btn" onclick="switchCabinetTab('zachetka')">📘 Зачётная книжка</button>
       </div>
 
-      <div class="grades-filter-bar">
-        <div class="filter-pills">
-          <button class="f-pill active" data-filter="all" onclick="setGradesFilter('all')">Все занятия</button>
-          <button class="f-pill" data-filter="lec" onclick="setGradesFilter('lec')">🟢 Лекции</button>
-          <button class="f-pill" data-filter="prac" onclick="setGradesFilter('prac')">🟠 Практики</button>
-          <button class="f-pill" data-filter="marked" onclick="setGradesFilter('marked')">⭐ С оценками и пропусками</button>
+      <div id="journalTabContent" style="display: flex; flex-direction: column; gap: 14px;">
+        <div class="terms-scroller" id="termsScroller"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Посещаемость</span>
+            <span class="kpi-value" id="kpiAttendance">—</span>
+            <span class="kpi-sub" id="kpiAttendanceSub">Лекции и практики</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Пропуски</span>
+            <span class="kpi-value" id="kpiMisses">—</span>
+            <span class="kpi-sub" id="kpiMissesSub">Неуваж. / Уваж.</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Оценки</span>
+            <span class="kpi-value" id="kpiGradesCount">—</span>
+            <span class="kpi-sub" id="kpiGradesSub">Выставлено за семестр</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Баллы / Рейтинг</span>
+            <span class="kpi-value" id="kpiTotalScore">—</span>
+            <span class="kpi-sub" id="kpiScoreSub">Набрано баллов</span>
+          </div>
         </div>
-        <button class="nav-btn" onclick="toggleAllSubjectsExpand()" id="expandAllBtn">Развернуть все</button>
+
+        <div class="grades-filter-bar">
+          <div class="filter-pills">
+            <button class="f-pill active" data-filter="all" onclick="setGradesFilter('all')">Все занятия</button>
+            <button class="f-pill" data-filter="lec" onclick="setGradesFilter('lec')">🟢 Лекции</button>
+            <button class="f-pill" data-filter="prac" onclick="setGradesFilter('prac')">🟠 Практики</button>
+            <button class="f-pill" data-filter="marked" onclick="setGradesFilter('marked')">⭐ С оценками и пропусками</button>
+          </div>
+          <button class="nav-btn" onclick="toggleAllSubjectsExpand()" id="expandAllBtn">Развернуть все</button>
+        </div>
+
+        <div id="subjectsNotice"></div>
+        <div id="subjectsContainer" style="display: flex; flex-direction: column; gap: 10px;"></div>
       </div>
 
-      <div id="subjectsContainer" style="display: flex; flex-direction: column; gap: 10px;"></div>
+      <div id="zachetkaTabContent" style="display: none; flex-direction: column; gap: 12px;">
+        <div class="zachetka-toolbar">
+          <div class="filter-pills" id="zachetkaCourseFilters"></div>
+        </div>
+        <div id="zachetkaContainer" style="display: flex; flex-direction: column; gap: 12px;"></div>
+      </div>
     </div>
   </div>
 
@@ -427,44 +444,13 @@
           <button class="preset-btn" onclick="applyPreset('light')">☀️ Светлая</button>
           <button class="preset-btn" onclick="applyPreset('oled')">🖤 OLED</button>
         </div>
-
         <div class="custom-colors-grid">
-          <div class="color-row">
-            <span>Фон страницы</span>
-            <div class="color-input-wrap">
-              <input type="color" id="picker-bg" class="color-picker" onchange="onCustomColorChange('--bg', this.value)">
-            </div>
-          </div>
-          <div class="color-row">
-            <span>Фон карточек</span>
-            <div class="color-input-wrap">
-              <input type="color" id="picker-card" class="color-picker" onchange="onCustomColorChange('--card-bg', this.value)">
-            </div>
-          </div>
-          <div class="color-row">
-            <span>Основной акцент</span>
-            <div class="color-input-wrap">
-              <input type="color" id="picker-accent" class="color-picker" onchange="onCustomColorChange('--accent', this.value)">
-            </div>
-          </div>
-          <div class="color-row">
-            <span>Цвет лекций</span>
-            <div class="color-input-wrap">
-              <input type="color" id="picker-lecture" class="color-picker" onchange="onCustomLectureChange(this.value)">
-            </div>
-          </div>
-          <div class="color-row">
-            <span>Цвет практик</span>
-            <div class="color-input-wrap">
-              <input type="color" id="picker-practice" class="color-picker" onchange="onCustomPracticeChange(this.value)">
-            </div>
-          </div>
-          <div class="color-row">
-            <span>Цвет текста</span>
-            <div class="color-input-wrap">
-              <input type="color" id="picker-text" class="color-picker" onchange="onCustomColorChange('--text', this.value)">
-            </div>
-          </div>
+          <div class="color-row"><span>Фон страницы</span><div class="color-input-wrap"><input type="color" id="picker-bg" class="color-picker" onchange="onCustomColorChange('--bg', this.value)"></div></div>
+          <div class="color-row"><span>Фон карточек</span><div class="color-input-wrap"><input type="color" id="picker-card" class="color-picker" onchange="onCustomColorChange('--card-bg', this.value)"></div></div>
+          <div class="color-row"><span>Основной акцент</span><div class="color-input-wrap"><input type="color" id="picker-accent" class="color-picker" onchange="onCustomColorChange('--accent', this.value)"></div></div>
+          <div class="color-row"><span>Цвет лекций</span><div class="color-input-wrap"><input type="color" id="picker-lecture" class="color-picker" onchange="onCustomLectureChange(this.value)"></div></div>
+          <div class="color-row"><span>Цвет практик</span><div class="color-input-wrap"><input type="color" id="picker-practice" class="color-picker" onchange="onCustomPracticeChange(this.value)"></div></div>
+          <div class="color-row"><span>Цвет текста</span><div class="color-input-wrap"><input type="color" id="picker-text" class="color-picker" onchange="onCustomColorChange('--text', this.value)"></div></div>
         </div>
       </div>
     </div>
@@ -475,7 +461,11 @@
   <script>
     const TERM_CACHE_TTL_MS = 20 * 60 * 1000;
 
+    let activeCabinetTab = 'journal';
     let pendingAuthSession = { cookie: '', token: '' };
+    let zachetkaData = null;
+    let zachetkaCourseFilter = 'all';
+
     let studiesData = {
       studentName: '',
       specialityName: '',
@@ -488,8 +478,46 @@
       allExpanded: false
     };
 
+    function trimDeep(val) {
+      if (typeof val === 'string') return val.trim();
+      if (Array.isArray(val)) return val.map(trimDeep);
+      if (val && typeof val === 'object') {
+        return Object.fromEntries(Object.entries(val).map(([k, v]) => [k, trimDeep(v)]));
+      }
+      return val;
+    }
+
+    function extractZachetkaDisciplineName(row) {
+      if (!row || typeof row !== 'object') return '';
+      const candidates = [
+        row.Discipline,
+        row.DisciplineName,
+        row.SubjectName,
+        row.CourseName,
+        row.Name,
+        row.Title,
+        row.DisName
+      ];
+      for (const val of candidates) {
+        if (typeof val === 'string' && val.trim()) return val.trim();
+      }
+      return '';
+    }
+
     function renderSubjectSkeletons(count = 4) {
+      document.getElementById('subjectsNotice').innerHTML = '';
       const container = document.getElementById('subjectsContainer');
+      container.innerHTML = Array.from({ length: count }, () => `
+        <div class="skeleton-card">
+          <div class="skel-line title"></div>
+          <div class="skel-line pills"></div>
+          <div class="skel-line bar"></div>
+        </div>
+      `).join('');
+    }
+
+    function renderZachetkaSkeletons(count = 3) {
+      const container = document.getElementById('zachetkaContainer');
       container.innerHTML = Array.from({ length: count }, () => `
         <div class="skeleton-card">
           <div class="skel-line title"></div>
@@ -501,6 +529,28 @@
 
     function getTermCacheKey(studentId, termId) {
       return `stats_term_${studentId || 'anon'}_${termId}`;
+    }
+
+    function switchCabinetTab(tab) {
+      activeCabinetTab = tab;
+      document.getElementById('tabJournalBtn').classList.toggle('active', tab === 'journal');
+      document.getElementById('tabZachetkaBtn').classList.toggle('active', tab === 'zachetka');
+      document.getElementById('journalTabContent').style.display = tab === 'journal' ? 'flex' : 'none';
+      document.getElementById('zachetkaTabContent').style.display = tab === 'zachetka' ? 'flex' : 'none';
+      if (tab === 'zachetka') loadZachetka(false);
+    }
+
+    function refreshActiveCabinetTab() {
+      if (activeCabinetTab === 'zachetka') {
+        loadZachetka(true);
+      } else {
+        if (studiesData.selectedTermId) {
+          localStorage.removeItem('cache_' + getTermCacheKey(studiesData.studentId, studiesData.selectedTermId));
+          selectStudyTerm(studiesData.selectedTermId, true);
+        } else {
+          loadStudiesPortal(true);
+        }
+      }
     }
 
     function showLoginScreen() {
@@ -552,26 +602,15 @@
         const res = await fetch(`${WORKER_BASE}/auth/login`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            login,
-            password,
-            code,
-            token: pendingAuthSession.token,
-            cookie: pendingAuthSession.cookie
-          })
+          body: JSON.stringify({ login, password, code, token: pendingAuthSession.token, cookie: pendingAuthSession.cookie })
         });
         const data = await res.json();
         if (data.ok && data.cookie) {
           localStorage.setItem('ecampusCookie', data.cookie);
-          if (window.PasswordCredential) {
-            try {
-              const cred = new PasswordCredential({ id: login, password: password, name: login });
-              await navigator.credentials.store(cred);
-            } catch (credErr) {}
-          }
           showToast('✅ Вход выполнен успешно');
           showDashboardScreen();
-          loadStudiesPortal(true);
+          await loadZachetka(true);
+          await loadStudiesPortal(true);
         } else {
           errBox.innerText = data.error || 'Неверный логин, пароль или код с картинки';
           errBox.style.display = 'block';
@@ -590,18 +629,80 @@
     function logoutEcampus() {
       localStorage.removeItem('ecampusCookie');
       localStorage.removeItem('cache_studies_snapshot');
+      localStorage.removeItem('cache_zachetka_snapshot');
       studiesData.coursesWithLessons = [];
       studiesData.termsCache = {};
+      zachetkaData = null;
       showToast('Вы вышли из аккаунта eCampus');
       showLoginScreen();
     }
 
+    function normalizeElectivesFallback(items) {
+      if (!Array.isArray(items) || !items.length) return [];
+      const map = new Map();
+      for (const el of items) {
+        const id = el.Kod_ch ?? el.Id;
+        const name = (el.Name || '').trim();
+        if (!id || !name || map.has(id)) continue;
+        map.set(id, {
+          Id: id,
+          Name: name,
+          ParentName: (el.NameParent || '').trim(),
+          CurrentRating: 0,
+          MaxRating: 0,
+          LessonTypes: [],
+          isFallbackFromElectives: true
+        });
+      }
+      return Array.from(map.values());
+    }
+
+    function getZachetkaFallbackForTerm(termObj) {
+      const details = zachetkaData && zachetkaData.educationDetails;
+      if (!termObj || !Array.isArray(details) || !details.length) return [];
+      const edu = details[0];
+      const match = String(termObj.name || '').match(/(\d+)\s*семестр.*?(\d+)\s*курс/i);
+      if (!match) return [];
+      const termNum = match[1];
+      const courseNum = match[2];
+
+      const year = (edu.StudyYears || []).find(y => String(y.Name || '').startsWith(courseNum));
+      if (!year) return [];
+      const term = (year.Terms || []).find(t => String(t.Name || '').startsWith(termNum));
+      if (!term) return [];
+
+      const rows = [
+        ...(term.Exams || []).map(r => ({ ...r, _kind: 'Экзамен' })),
+        ...(term.Zachets || []).map(r => ({ ...r, _kind: (r.Kod_v_name || 'Зачёт').trim() })),
+        ...(term.Other || []).map(r => ({ ...r, _kind: (r.Kod_v_name || 'Работа').trim() }))
+      ];
+
+      const seen = new Set();
+      const out = [];
+      for (const r of rows) {
+        const name = extractZachetkaDisciplineName(r);
+        const key = name.toLowerCase();
+        if (!name || seen.has(key)) continue;
+        seen.add(key);
+        out.push({
+          Id: `zach_${termObj.id}_${out.length}`,
+          Name: name,
+          ParentName: r._kind,
+          CurrentRating: 0,
+          MaxRating: 0,
+          LessonTypes: [],
+          isFallbackFromElectives: true,
+          lessons: [],
+          expanded: false,
+          _mark: (r.Mark || '').trim()
+        });
+      }
+      return out;
+    }
+
     async function loadStudiesPortal(forceRefresh = false) {
       const cookie = localStorage.getItem('ecampusCookie');
-      if (!cookie) {
-        showLoginScreen();
-        return;
-      }
+      if (!cookie) return showLoginScreen();
 
       showDashboardScreen();
       const statusEl = document.getElementById('statusText');
@@ -626,23 +727,15 @@
       }
 
       statusEl.innerText = 'Обновление...';
-
       try {
-        const res = await fetch(`${WORKER_BASE}/api/studies`, {
-          headers: { 'X-Ecampus-Cookie': cookie }
-        });
-
+        const res = await fetch(`${WORKER_BASE}/api/studies`, { headers: { 'X-Ecampus-Cookie': cookie } });
         if (res.status === 401) {
           localStorage.removeItem('ecampusCookie');
           showToast('⚠️ Сессия eCampus истекла, войдите заново');
-          showLoginScreen();
-          return;
+          return showLoginScreen();
         }
-
         const data = await res.json();
-        if (!data.ok || !data.viewModel) {
-          throw new Error(data.error || 'Некорректный ответ портала');
-        }
+        if (!data.ok || !data.viewModel) throw new Error(data.error || 'Некорректный ответ портала');
 
         const spec = (data.viewModel.specialities && data.viewModel.specialities[0]) || null;
         if (!spec) throw new Error('Не найдена специальность студента');
@@ -656,16 +749,21 @@
             allTerms.push({
               id: term.Id,
               name: `${term.Name} семестр (${year.Name} курс)`,
-              isCurrent: !!term.IsCurrent
+              isCurrent: !!term.IsCurrent,
+              courses: term.Courses || []
             });
-            if (term.IsCurrent || (term.Courses && term.Courses.length > 0)) {
+            if (term.IsCurrent && !currentTermId) {
               currentTermId = term.Id;
               initialCourses = term.Courses || [];
             }
           });
         });
 
-        if (!currentTermId && allTerms.length > 0) currentTermId = allTerms[0].id;
+        if (!currentTermId && allTerms.length > 0) {
+          const withCourses = allTerms.find(t => t.courses && t.courses.length > 0) || allTerms[0];
+          currentTermId = withCourses.id;
+          initialCourses = withCourses.courses || [];
+        }
 
         studiesData.studentName = data.studentName || 'Студент СКФУ';
         studiesData.specialityName = spec.Name || '';
@@ -673,16 +771,13 @@
         studiesData.terms = allTerms;
         studiesData.selectedTermId = currentTermId;
 
-        if (initialCourses.length > 0) {
-          await loadCoursesLessonsDetails(initialCourses, currentTermId);
-        } else if (currentTermId) {
-          await selectStudyTerm(currentTermId, true);
-        }
+        renderTermsBar();
+
+        if (initialCourses.length > 0) await loadCoursesLessonsDetails(initialCourses, currentTermId);
+        else if (currentTermId) await selectStudyTerm(currentTermId, true);
       } catch (err) {
         statusEl.innerText = cachedSnapshot ? 'Офлайн (сохранено)' : 'Ошибка';
-        if (!cachedSnapshot) {
-          container.innerHTML = `<div class="empty-day" style="color:#ef4444; text-align:center;">${err.message}</div>`;
-        }
+        if (!cachedSnapshot) container.innerHTML = `<div class="empty-day" style="color:#ef4444; text-align:center;">${err.message}</div>`;
       }
     }
 
@@ -691,17 +786,25 @@
       if (!cookie) return showLoginScreen();
 
       studiesData.selectedTermId = termId;
+      studiesData.allExpanded = false;
+      document.getElementById('expandAllBtn').innerText = 'Развернуть все';
       renderTermsBar();
 
       const statusEl = document.getElementById('statusText');
+      const noticeEl = document.getElementById('subjectsNotice');
       const container = document.getElementById('subjectsContainer');
       const termCacheKey = getTermCacheKey(studiesData.studentId, termId);
+      const termObj = studiesData.terms.find(t => t.id === termId);
 
       if (!forceNetwork) {
         const memCourses = studiesData.termsCache && studiesData.termsCache[termId];
         const cachedTermCourses = getCache(termCacheKey, false, TERM_CACHE_TTL_MS) || memCourses;
-        if (Array.isArray(cachedTermCourses) && cachedTermCourses.length > 0) {
+        const hasValidCached = Array.isArray(cachedTermCourses) &&
+          cachedTermCourses.length > 0 &&
+          cachedTermCourses.every(c => c && c.name && c.name !== 'undefined' && c.name !== 'Дисциплина');
+        if (hasValidCached) {
           studiesData.coursesWithLessons = cachedTermCourses;
+          noticeEl.innerHTML = '';
           statusEl.innerText = 'Актуально (кэш)';
           renderStudiesUI();
           return;
@@ -717,28 +820,38 @@
           headers: { 'Content-Type': 'application/json', 'X-Ecampus-Cookie': cookie },
           body: JSON.stringify({ studentId: studiesData.studentId, termId: Number(termId) })
         });
-
         if (res.status === 401) {
           localStorage.removeItem('ecampusCookie');
           return showLoginScreen();
         }
-
         const data = await res.json();
-        if (!data.ok) {
-          throw new Error(data.error || 'Ошибка получения списка дисциплин');
+        if (!data.ok) throw new Error(data.error || 'Ошибка получения списка дисциплин');
+
+        let courses = Array.isArray(data.courses) ? data.courses : [];
+        if (courses.length === 0 && Array.isArray(data.electives)) {
+          courses = normalizeElectivesFallback(data.electives);
         }
 
-        const courses = Array.isArray(data.courses) ? data.courses : [];
         if (courses.length === 0) {
-          studiesData.coursesWithLessons = [];
+          const zachetkaFallback = getZachetkaFallbackForTerm(termObj);
+          studiesData.coursesWithLessons = zachetkaFallback;
           if (!studiesData.termsCache) studiesData.termsCache = {};
-          studiesData.termsCache[termId] = [];
-          statusEl.innerText = 'Нет дисциплин';
+          studiesData.termsCache[termId] = zachetkaFallback;
           renderKpiSummary();
-          container.innerHTML = '<div class="empty-day" style="text-align:center; padding: 24px;">Дисциплины на этот семестр ещё не назначены в eCampus</div>';
+
+          if (zachetkaFallback.length > 0) {
+            statusEl.innerText = 'Список дисциплин';
+            noticeEl.innerHTML = `<div class="fallback-notice">В журнале eCampus на этот семестр занятия ещё не распределены — показан список дисциплин из зачётной книжки.</div>`;
+            renderSubjectsList();
+          } else {
+            statusEl.innerText = 'Нет дисциплин';
+            noticeEl.innerHTML = '';
+            container.innerHTML = '<div class="empty-day" style="text-align:center; padding: 24px;">Дисциплины на этот семестр ещё не назначены в eCampus</div>';
+          }
           return;
         }
 
+        noticeEl.innerHTML = '';
         await loadCoursesLessonsDetails(courses, termId);
       } catch (err) {
         statusEl.innerText = 'Ошибка';
@@ -749,7 +862,6 @@
     async function loadCoursesLessonsDetails(courses, termId) {
       const cookie = localStorage.getItem('ecampusCookie');
       const statusEl = document.getElementById('statusText');
-      const container = document.getElementById('subjectsContainer');
 
       statusEl.innerText = 'Сбор оценок...';
       renderSubjectSkeletons(Math.min(Math.max(courses.length, 2), 6));
@@ -770,25 +882,19 @@
             });
             const data = await res.json();
             const rawLessons = Array.isArray(data.lessons) ? data.lessons : [];
-            return rawLessons.map(item => ({
-              ...item,
-              _category: category,
-              _typeName: lt.Name || item.Name || 'Занятие'
-            }));
+            return rawLessons.map(item => ({ ...item, _category: category, _typeName: lt.Name || item.Name || 'Занятие' }));
           } catch (e) {
             return [];
           }
         }));
 
-        const mergedLessons = lessonBatches.flat().sort((a, b) => {
-          const da = a.Date ? new Date(a.Date).getTime() : 0;
-          const db = b.Date ? new Date(b.Date).getTime() : 0;
-          return da - db;
-        });
+        const mergedLessons = lessonBatches.flat().sort((a, b) => (a.Date ? new Date(a.Date).getTime() : 0) - (b.Date ? new Date(b.Date).getTime() : 0));
 
         return {
           id: course.Id,
-          name: course.Name,
+          name: (course.Name || 'Дисциплина').trim(),
+          parentName: (course.ParentName || '').trim(),
+          isFallbackFromElectives: !!course.isFallbackFromElectives,
           currentRating: course.CurrentRating || 0,
           maxRating: course.MaxRating || 0,
           lessons: mergedLessons,
@@ -817,9 +923,199 @@
       renderStudiesUI();
     }
 
+    async function loadZachetka(forceRefresh = false) {
+      const cookie = localStorage.getItem('ecampusCookie');
+      if (!cookie) return showLoginScreen();
+
+      const statusEl = document.getElementById('statusText');
+      const cached = getCache('zachetka_snapshot', true, TERM_CACHE_TTL_MS);
+
+      if (cached && Array.isArray(cached.educationDetails)) {
+        zachetkaData = trimDeep(cached);
+        renderZachetkaUI();
+        if (!forceRefresh) return;
+      } else {
+        renderZachetkaSkeletons(3);
+      }
+
+      if (!navigator.onLine) return;
+
+      statusEl.innerText = 'Загрузка зачётки...';
+      try {
+        const res = await fetch(`${WORKER_BASE}/api/zachetka`, { headers: { 'X-Ecampus-Cookie': cookie } });
+        if (res.status === 401) {
+          localStorage.removeItem('ecampusCookie');
+          return showLoginScreen();
+        }
+        const data = await res.json();
+        if (!data.ok || !Array.isArray(data.educationDetails)) throw new Error(data.error || 'Не удалось загрузить зачётную книжку');
+
+        zachetkaData = trimDeep({
+          studentName: data.studentName || studiesData.studentName || 'Студент СКФУ',
+          educationDetails: data.educationDetails
+        });
+        setCache('zachetka_snapshot', zachetkaData);
+        statusEl.innerText = 'Актуально';
+        renderZachetkaUI();
+      } catch (err) {
+        statusEl.innerText = zachetkaData ? 'Офлайн (сохранено)' : 'Ошибка';
+        if (!zachetkaData) {
+          document.getElementById('zachetkaContainer').innerHTML = `<div class="empty-day" style="color:#ef4444; text-align:center;">${err.message}</div>`;
+        }
+      }
+    }
+
+    function formatZachetkaDate(rawDate) {
+      if (!rawDate) return '—';
+      const cleaned = String(rawDate).trim().replace(/^["']+|["']+$/g, '');
+      if (!cleaned) return '—';
+      const d = new Date(cleaned);
+      if (Number.isNaN(d.getTime())) return cleaned;
+
+      const datePart = d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      const hasTime = /(?:T|\s)\d{2}:\d{2}/.test(cleaned);
+      const isMidnight = d.getHours() === 0 && d.getMinutes() === 0 && d.getSeconds() === 0;
+      if (!hasTime || isMidnight) return datePart;
+
+      const timePart = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+      return `${datePart}, ${timePart}`;
+    }
+
+    function markClass(markText) {
+      const t = String(markText || '').trim().toLowerCase();
+      if (!t) return '';
+      if (t.includes('отл') || t.includes('зач') || t === '5' || t === '4') return 'good';
+      if (t.includes('неуд') || t.includes('не зач') || t === '2') return 'bad';
+      return '';
+    }
+
+    function setZachetkaCourseFilter(courseKey) {
+      zachetkaCourseFilter = courseKey;
+      renderZachetkaUI();
+    }
+
+    function renderZachetkaCourseFilters(studyYears) {
+      const wrap = document.getElementById('zachetkaCourseFilters');
+      if (!wrap) return;
+
+      const courseNames = (studyYears || []).map(y => (y.Name || '').trim()).filter(Boolean);
+      if (courseNames.length <= 1) {
+        wrap.innerHTML = '';
+        return;
+      }
+
+      const pills = [
+        `<button class="f-pill ${zachetkaCourseFilter === 'all' ? 'active' : ''}" onclick="setZachetkaCourseFilter('all')">Все курсы</button>`,
+        ...courseNames.map(name => `
+          <button class="f-pill ${zachetkaCourseFilter === name ? 'active' : ''}" onclick="setZachetkaCourseFilter('${name.replace(/'/g, "\\'")}')">${name}</button>
+        `)
+      ];
+      wrap.innerHTML = pills.join('');
+    }
+
+    function renderZachetkaUI() {
+      const container = document.getElementById('zachetkaContainer');
+      const details = (zachetkaData && zachetkaData.educationDetails) || [];
+      if (!details.length) {
+        document.getElementById('zachetkaCourseFilters').innerHTML = '';
+        container.innerHTML = '<div class="empty-day" style="text-align:center;">Данные зачётной книжки отсутствуют</div>';
+        return;
+      }
+
+      const edu = details[0];
+      const studyYears = Array.isArray(edu.StudyYears) ? edu.StudyYears : [];
+      renderZachetkaCourseFilters(studyYears);
+
+      let html = `
+        <div class="zachetka-meta-grid">
+          <div class="zachetka-meta-item">
+            <div class="zachetka-meta-label">Направление</div>
+            <div class="zachetka-meta-val">${edu.Specialty || ''} — ${edu.SpecialtyName || ''}</div>
+          </div>
+          <div class="zachetka-meta-item">
+            <div class="zachetka-meta-label">Уровень и форма</div>
+            <div class="zachetka-meta-val">${edu.EducationLevel || '—'} • ${edu.StudyForm || '—'}</div>
+          </div>
+          <div class="zachetka-meta-item">
+            <div class="zachetka-meta-label">Курс / Поступление</div>
+            <div class="zachetka-meta-val">${edu.Course || '—'} курс (с ${edu.EntranceYear || '—'} г.)</div>
+          </div>
+        </div>
+      `;
+
+      const renderRowsBlock = (title, rows) => {
+        if (!Array.isArray(rows) || !rows.length) return '';
+        const rowsHtml = rows.map(r => {
+          const mark = (r.Mark || r.AttName || '—').trim();
+          const disc = extractZachetkaDisciplineName(r) || 'Дисциплина';
+          const hours = r.Hours ? `${r.Hours} ч.` : (r.Sem ? `Сем. ${r.Sem}` : '—');
+          const dateStr = formatZachetkaDate(r.Date);
+          const teacher = (r.Teacher || r.TeacherName || '—').trim();
+          return `
+            <div class="zachetka-row">
+              <div><strong>${disc}</strong></div>
+              <div class="zachetka-hours">${hours}</div>
+              <div><span class="zachetka-mark ${markClass(mark)}">${mark}</span></div>
+              <div class="zachetka-date">${dateStr}</div>
+              <div class="j-theme" title="${teacher}">${teacher}</div>
+            </div>
+          `;
+        }).join('');
+        return `<div class="zachetka-block-title">${title}</div>${rowsHtml}`;
+      };
+
+      const filteredYears = zachetkaCourseFilter === 'all'
+        ? studyYears
+        : studyYears.filter(y => (y.Name || '').trim() === zachetkaCourseFilter);
+
+      filteredYears.forEach(year => {
+        const termsHtml = (year.Terms || []).map(term => {
+          const exams = term.Exams || [];
+          const allZachets = term.Zachets || [];
+          const diffZachets = allZachets.filter(r => /дифф|диф/i.test(String(r.Kod_v_name || '')));
+          const regularZachets = allZachets.filter(r => !/дифф|диф/i.test(String(r.Kod_v_name || '')));
+          const other = term.Other || [];
+
+          const blocks = [
+            renderRowsBlock('Экзамены', exams),
+            renderRowsBlock('Зачёты', regularZachets),
+            renderRowsBlock('Дифференцированные зачёты', diffZachets),
+            renderRowsBlock('Другие виды работ', other)
+          ].filter(Boolean).join('');
+
+          return `
+            <div class="zachetka-term-box">
+              <div class="zachetka-term-title">${term.Name || 'Семестр'}</div>
+              ${blocks || '<div class="empty-day">Записей за семестр нет</div>'}
+            </div>
+          `;
+        }).join('');
+
+        html += `
+          <div class="zachetka-course-card">
+            <div class="zachetka-course-header">
+              <div class="zachetka-course-title">${year.Name || 'Курс'}</div>
+            </div>
+            ${termsHtml || '<div class="empty-day">Нет семестров</div>'}
+          </div>
+        `;
+      });
+
+      if (zachetkaCourseFilter === 'all' && Array.isArray(edu.OVZ) && edu.OVZ.length > 0) {
+        html += `
+          <div class="zachetka-course-card">
+            <div class="zachetka-course-title">Отчётные виды работ (ОВЗ)</div>
+            ${renderRowsBlock('Список работ', edu.OVZ)}
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
     function setGradesFilter(filterName) {
       studiesData.filter = filterName;
-      document.querySelectorAll('.f-pill').forEach(btn => {
+      document.querySelectorAll('.f-pill[data-filter]').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-filter') === filterName);
       });
       renderSubjectsList();
@@ -827,14 +1123,16 @@
 
     function toggleAllSubjectsExpand() {
       studiesData.allExpanded = !studiesData.allExpanded;
-      studiesData.coursesWithLessons.forEach(c => c.expanded = studiesData.allExpanded);
+      studiesData.coursesWithLessons.forEach(c => {
+        if (!c.isFallbackFromElectives) c.expanded = studiesData.allExpanded;
+      });
       document.getElementById('expandAllBtn').innerText = studiesData.allExpanded ? 'Свернуть все' : 'Развернуть все';
       renderSubjectsList();
     }
 
     function toggleSingleSubject(courseId) {
-      const item = studiesData.coursesWithLessons.find(c => c.id === courseId);
-      if (item) {
+      const item = studiesData.coursesWithLessons.find(c => String(c.id) === String(courseId));
+      if (item && !item.isFallbackFromElectives) {
         item.expanded = !item.expanded;
         renderSubjectsList();
       }
@@ -863,14 +1161,12 @@
     function renderKpiSummary() {
       const todayEnd = new Date();
       todayEnd.setHours(23, 59, 59, 999);
-
       let totalPastClasses = 0, attendedClasses = 0, unexcusedMisses = 0, excusedMisses = 0, gradesCount = 0, totalGainedScore = 0;
 
       studiesData.coursesWithLessons.forEach(c => {
-        c.lessons.forEach(l => {
+        (c.lessons || []).forEach(l => {
           const lDate = l.Date ? new Date(l.Date) : null;
           const isPast = lDate && lDate <= todayEnd;
-
           if (l._category === 'lec' || l._category === 'prac') {
             if (isPast || l.Attendance !== 1) {
               totalPastClasses++;
@@ -879,23 +1175,18 @@
               else unexcusedMisses++;
             }
           }
-
           if ((l.GradeText && l.GradeText.trim()) || l.Grade > 0) gradesCount++;
           if (l.GainedScore) totalGainedScore += Number(l.GainedScore);
         });
       });
 
       const attPercent = totalPastClasses > 0 ? Math.round((attendedClasses / totalPastClasses) * 100) : 100;
-
       document.getElementById('kpiAttendance').innerText = `${attPercent}%`;
       document.getElementById('kpiAttendanceSub').innerText = `${attendedClasses} из ${totalPastClasses} прошедших`;
-
       document.getElementById('kpiMisses').innerText = `${unexcusedMisses + excusedMisses}`;
       document.getElementById('kpiMissesSub').innerText = `Неуваж: ${unexcusedMisses} • Уваж: ${excusedMisses}`;
-
       document.getElementById('kpiGradesCount').innerText = `${gradesCount}`;
       document.getElementById('kpiGradesSub').innerText = `По ${studiesData.coursesWithLessons.length} дисциплинам`;
-
       document.getElementById('kpiTotalScore').innerText = totalGainedScore > 0 ? totalGainedScore.toFixed(1) : '—';
       document.getElementById('kpiScoreSub').innerText = totalGainedScore > 0 ? 'Сумма набранных баллов' : 'Баллы не выставлялись';
     }
@@ -903,34 +1194,27 @@
     function buildGroupedGradesHtml(lessons) {
       let count5 = 0, count4 = 0, count3 = 0, count2 = 0;
       const otherGrades = [];
-
-      lessons.forEach(l => {
-        const raw = (l.GradeText && l.GradeText.trim())
-          ? l.GradeText.trim().toLowerCase()
-          : (l.Grade > 0 ? String(l.Grade) : '');
+      (lessons || []).forEach(l => {
+        const raw = (l.GradeText && l.GradeText.trim()) ? l.GradeText.trim().toLowerCase() : (l.Grade > 0 ? String(l.Grade) : '');
         if (!raw) return;
-
         if (raw === '5' || raw.includes('отл')) count5++;
         else if (raw === '4' || raw.includes('хор')) count4++;
         else if (raw === '3' || raw.includes('удов')) count3++;
         else if (raw === '2' || raw.includes('неуд')) count2++;
         else otherGrades.push(l.GradeText ? l.GradeText.trim() : String(l.Grade));
       });
-
       const badges = [];
-      if (count5 > 0) badges.push(`<span class="stat-pill grade-pill-5" title="Пятёрок: ${count5}">★ ${count5}</span>`);
-      if (count4 > 0) badges.push(`<span class="stat-pill grade-pill-4" title="Четвёрок: ${count4}">■ ${count4}</span>`);
-      if (count3 > 0) badges.push(`<span class="stat-pill grade-pill-3" title="Троек: ${count3}">▲ ${count3}</span>`);
-      if (count2 > 0) badges.push(`<span class="stat-pill grade-pill-2" title="Двоек: ${count2}">неуд. ${count2}</span>`);
+      if (count5 > 0) badges.push(`<span class="stat-pill grade-pill-5">★ ${count5}</span>`);
+      if (count4 > 0) badges.push(`<span class="stat-pill grade-pill-4">■ ${count4}</span>`);
+      if (count3 > 0) badges.push(`<span class="stat-pill grade-pill-3">▲ ${count3}</span>`);
+      if (count2 > 0) badges.push(`<span class="stat-pill grade-pill-2">неуд. ${count2}</span>`);
       otherGrades.forEach(g => badges.push(`<span class="stat-pill grade-pill-other">${g}</span>`));
-
       return badges.join('');
     }
 
     function renderSubjectsList() {
       const container = document.getElementById('subjectsContainer');
       container.innerHTML = '';
-
       if (!studiesData.coursesWithLessons.length) {
         container.innerHTML = '<div class="empty-day" style="text-align:center;">Нет данных по дисциплинам</div>';
         return;
@@ -940,9 +1224,28 @@
       todayEnd.setHours(23, 59, 59, 999);
 
       studiesData.coursesWithLessons.forEach(course => {
-        const lecList = course.lessons.filter(l => l._category === 'lec');
-        const pracList = course.lessons.filter(l => l._category === 'prac');
+        // Компактная карточка без раскрытия, если журнал по семестру ещё не ведётся
+        if (course.isFallbackFromElectives) {
+          const card = document.createElement('div');
+          card.className = 'subject-card static-card';
+          card.innerHTML = `
+            <div class="subject-header static-header">
+              <div style="flex:1;">
+                <div class="subject-title">${course.name}</div>
+                <div class="subject-badges">
+                  ${course.parentName ? `<span class="stat-pill stat-pill-hint">${course.parentName}</span>` : ''}
+                  ${course._mark ? `<span class="stat-pill grade-pill-other">${course._mark}</span>` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+          container.appendChild(card);
+          return;
+        }
 
+        const lessons = course.lessons || [];
+        const lecList = lessons.filter(l => l._category === 'lec');
+        const pracList = lessons.filter(l => l._category === 'prac');
         const countStats = (arr) => {
           let past = 0, ok = 0, miss = 0;
           arr.forEach(l => {
@@ -959,23 +1262,18 @@
         const lecStats = countStats(lecList);
         const pracStats = countStats(pracList);
         const totalMisses = lecStats.miss + pracStats.miss;
-        const groupedGradesHtml = buildGroupedGradesHtml(course.lessons);
+        const groupedGradesHtml = buildGroupedGradesHtml(lessons);
 
-        let filteredLessons = course.lessons;
-        if (studiesData.filter === 'lec') filteredLessons = course.lessons.filter(l => l._category === 'lec');
-        else if (studiesData.filter === 'prac') filteredLessons = course.lessons.filter(l => l._category === 'prac');
+        let filteredLessons = lessons;
+        if (studiesData.filter === 'lec') filteredLessons = lessons.filter(l => l._category === 'lec');
+        else if (studiesData.filter === 'prac') filteredLessons = lessons.filter(l => l._category === 'prac');
         else if (studiesData.filter === 'marked') {
-          filteredLessons = course.lessons.filter(l =>
-            l.Attendance !== 1 || (l.GradeText && l.GradeText.trim()) || l.Grade > 0 || l.GainedScore > 0 || l.PenaltyScore > 0
-          );
+          filteredLessons = lessons.filter(l => l.Attendance !== 1 || (l.GradeText && l.GradeText.trim()) || l.Grade > 0 || l.GainedScore > 0 || l.PenaltyScore > 0);
         }
 
         const totalPast = lecStats.past + pracStats.past;
         const lecBarW = totalPast > 0 ? Math.round((lecStats.ok / totalPast) * 100) : 0;
         const pracBarW = totalPast > 0 ? Math.round((pracStats.ok / totalPast) * 100) : 0;
-
-        const card = document.createElement('div');
-        card.className = 'subject-card';
 
         let timelineHtml = '';
         if (course.expanded) {
@@ -983,12 +1281,9 @@
             timelineHtml = `<div class="subject-timeline"><div class="empty-day" style="padding:4px 0;">Нет записей под выбранный фильтр</div></div>`;
           } else {
             const rowsHtml = filteredLessons.map(l => {
-              const dStr = l.Date
-                ? new Date(l.Date).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit' })
-                : '—';
+              const dStr = l.Date ? new Date(l.Date).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit' }) : '—';
               const lDate = l.Date ? new Date(l.Date) : null;
               const isPast = lDate && lDate <= todayEnd;
-
               let rowClass = 'j-other', typeBadgeClass = 'j-type-other', shortType = l._typeName;
               if (l._category === 'lec') { rowClass = 'j-lec'; typeBadgeClass = 'j-type-lec'; shortType = 'Лекция'; }
               else if (l._category === 'prac') { rowClass = 'j-prac'; typeBadgeClass = 'j-type-prac'; shortType = l._typeName.toLowerCase().includes('лаб') ? 'Лаб.' : 'Практика'; }
@@ -1002,10 +1297,7 @@
               const gradeStr = (l.GradeText && l.GradeText.trim()) ? l.GradeText.trim() : (l.Grade > 0 ? String(l.Grade) : '');
               const gradeHtml = gradeStr ? `<span class="grade-chip">${gradeStr}</span>` : '';
               const scoreHtml = l.GainedScore > 0 ? `<span class="score-chip">+${l.GainedScore}</span>` : '';
-
-              const cleanTheme = (l.Theme && l.Theme.trim() && l.Theme.trim().toLowerCase() !== l._typeName.toLowerCase())
-                ? l.Theme.trim()
-                : '';
+              const cleanTheme = (l.Theme && l.Theme.trim() && l.Theme.trim().toLowerCase() !== l._typeName.toLowerCase()) ? l.Theme.trim() : '';
 
               return `
                 <div class="journal-row ${rowClass}">
@@ -1016,16 +1308,19 @@
                 </div>
               `;
             }).join('');
-
             timelineHtml = `<div class="subject-timeline">${rowsHtml}</div>`;
           }
         }
 
+        const card = document.createElement('div');
+        card.className = 'subject-card';
         card.innerHTML = `
-          <div class="subject-header" onclick="toggleSingleSubject(${course.id})">
+          <div class="subject-header" onclick="toggleSingleSubject('${course.id}')">
             <div style="flex:1;">
-              <div class="subject-title">${course.name}</div>
+              <div class="subject-title">${course.name || 'Дисциплина'}</div>
               <div class="subject-badges">
+                ${course.parentName ? `<span class="stat-pill stat-pill-hint">${course.parentName}</span>` : ''}
+                ${course._mark ? `<span class="stat-pill grade-pill-other">${course._mark}</span>` : ''}
                 ${lecList.length ? `<span class="stat-pill stat-pill-lec">🟢 Лекции: ${lecStats.ok}/${lecStats.past} (всего ${lecStats.total})</span>` : ''}
                 ${pracList.length ? `<span class="stat-pill stat-pill-prac">🟠 Практики: ${pracStats.ok}/${pracStats.past} (всего ${pracStats.total})</span>` : ''}
                 ${totalMisses > 0 ? `<span class="stat-pill stat-pill-miss">Пропусков: ${totalMisses}</span>` : ''}
@@ -1035,21 +1330,15 @@
             </div>
             <span style="color:var(--text-muted); font-size:0.85rem; padding-top:2px;">${course.expanded ? '▲' : '▼'}</span>
           </div>
-          ${totalPast > 0 ? `
-            <div class="att-progress-track" title="Зелёный — посещённые лекции, оранжевый — посещённые практики">
-              <div class="att-bar-lec" style="width:${lecBarW}%"></div>
-              <div class="att-bar-prac" style="width:${pracBarW}%"></div>
-            </div>
-          ` : ''}
+          ${totalPast > 0 ? `<div class="att-progress-track"><div class="att-bar-lec" style="width:${lecBarW}%"></div><div class="att-bar-prac" style="width:${pracBarW}%"></div></div>` : ''}
           ${timelineHtml}
         `;
-
         container.appendChild(card);
       });
     }
 
     if (localStorage.getItem('ecampusCookie')) {
-      loadStudiesPortal(false);
+      loadZachetka(false).then(() => loadStudiesPortal(false));
     } else {
       showLoginScreen();
     }
